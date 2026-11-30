@@ -21,9 +21,11 @@
   int num;
   char *str;
   char op;
+  float fval;
 }
 
 %token <num> NUMBER
+%token <fval> FLOAT
 %token <str> STRING ID
 %token WHATIS BELIEVE EXIT INVALID GIVEME
 %token INCREMENT DECREMENT
@@ -55,6 +57,7 @@ stmt:
 output:
   WHATIS expr { printf("%d\n",$2); }
   | WHATIS string  { printf("%s\n",$2); free($2); }
+  | WHATIS FLOAT  { printf("%.4f\n",$2); }
   ;
 
 input:

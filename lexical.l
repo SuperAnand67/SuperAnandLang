@@ -15,6 +15,7 @@
 %x COMMENT
 
 number  [0-9]+
+float   [0-9]+\.[0-9]+
 string  \"(\\.|[^\"\\])*\" 
 id  [a-zA-Z][a-zA-Z0-9_]*
 
@@ -26,6 +27,7 @@ id  [a-zA-Z][a-zA-Z0-9_]*
 "giveme"    { return GIVEME; }
 
 {number}   { yylval.num = atoi(yytext); return NUMBER; }
+{float} { yylval.fval = atof(yytext); return FLOAT; }
 {string}   { yylval.str = parse_string(yytext); return STRING; }
 {id}    { yylval.str = strdup(yytext); return ID; }
 

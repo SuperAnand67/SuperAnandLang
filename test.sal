@@ -67,3 +67,5 @@ giveme b;
 believe c = a + b;
 
 whatis "A + B is : " + c;
+
+whatis 7.8;
