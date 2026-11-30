@@ -32,3 +32,12 @@ void insert(char name[], int val){
     table[n].value = val;
     n++;
 }
+
+void update(char name[], int val){
+
+    int index = search(name);
+
+    table[index].value = val;
+
+    table[index].initialized = 1;
+}

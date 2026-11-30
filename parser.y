@@ -5,10 +5,11 @@
   #include "symbol.h"
   void yyerror(const char *s);
   int yylex(void);
-  int findOrError(char *s, int i);
+  int assign(char *id, int val, int init);
+  int reassign(char *id, int val);
   int unaryOp(char *id, int k);
-  int assign(char *id, int val);
   int uassign(char *id, char op, int val);
+  void var_error(char *err);
 
   extern char *yytext;
   extern int yylineno;
@@ -40,12 +41,13 @@
 prog:
   stmt ';'
   | prog stmt ';'
-  | EXIT'('')'  { printf("Thanks for using SuperAnandLang !"); exit(0); }
+  | EXIT'('')'  { printf("Kuro : Thanks for using SuperAnandLang !"); exit(0); }
   ;
 
 stmt:
   output
-  | assign
+  | declaration
+  | assignment
   | unary
   ;
 
@@ -54,10 +56,13 @@ output:
   | WHATIS string  { printf("%s\n",$2); free($2); }
   ;
 
-assign:
-  BELIEVE ID '=' expr { if(!assign($2,$4)) YYERROR; }
-  | BELIEVE ID { if(!assign($2,0)) YYERROR; }
-  | ID '=' expr { if(!findOrError($1,$3)) YYERROR; }
+declaration:
+  BELIEVE ID '=' expr { if(!assign($2, $4, 1)) YYERROR; }
+  | BELIEVE ID { if(!assign($2, 0, 0)) YYERROR; }
+  ;
+
+assignment:
+  ID '=' expr { if(!reassign($1,$3)) YYERROR; }
   | ID UASSIGN expr { if(!uassign($1, $2, $3)) YYERROR; }
   ;
 
@@ -69,6 +74,13 @@ unary:
 string:
   STRING '+' string {
     char *temp = realloc($1,strlen($1) + strlen($3) + 1); 
+
+    if(temp == NULL){
+      free($1);
+      free($3);
+      YYNOMEM;
+    }
+
     $$ = strcat(temp, $3);
     free($3);
   }
@@ -99,16 +111,21 @@ fact:
   | ID  {
     int i = search($1);
 
-    if(i != -1)
-      $$ = table[i].value;
-    else{
-      char error[200];
-      sprintf(error, "Undefined Variable '%s'",$1);
-      yyerror(error);
+    if(i == -1){
+      var_error($1);
       free($1);
       YYERROR;
     }
 
+    if(!table[i].initialized){
+      char error[200];
+      sprintf(error, "Varible '%s' not initialized yet ",$1);
+      yyerror(error);
+      free($1);
+      YYERROR;
+    }
+      
+    $$ = table[i].value;
     free($1);
   }
   ;
@@ -116,46 +133,60 @@ fact:
 %%
 
 void yyerror(const char *s){
-  fprintf(stderr, "Error at line %d: %s\n", yylineno, s);
+  fprintf(stderr, "Kuro: Hey, There is a Error at line %d: %s\n", yylineno, s);
 }
 
-int findOrError(char *s, int i){
-  int index = search(s);
+void var_error(char *err){
+  char error[200];
+  sprintf(error, "Undefined Variable '%s'",err);
+  yyerror(error);
+}
 
-    if(index != -1)
-      insert(s,i);
-    else{
-      char error[200];
-      sprintf(error, "Undefined Variable '%s'",s);
-      yyerror(error);
-      //free(s);
-      return 0;
-    }
-    free(s);
+int reassign(char *id, int val){
+  int index = search(id);
+
+  if(index == -1){
+    var_error(id);
+    free(id);
+    return 0;
+  }
+
+    update(id, val);
+    free(id);
     return 1;
 }
 
 int unaryOp(char *id, int k){
   int i = search(id);
 
-  if(i != -1)
-    findOrError(id,table[i].value + k);
-  else{
-    char error[200];
-      sprintf(error, "Undefined Variable '%s'",id);
-      yyerror(error);
-      free(id);
-      return 0;
+  if(i == -1){
+    var_error(id);
+    free(id);
+    return 0;
   }
+
+  if(!table[i].initialized){
+    yyerror("Cannot increment/decrement an uninitialized variable");
+    free(id);
+    return 0;
+  }
+  
+  reassign(id,table[i].value + k);
+
   return 1;
+
 }
 
-int assign(char *id, int val){
+int assign(char *id, int val, int init){
 
   int index = search(id);
 
-  if(index == -1)
+  if(index == -1){
     insert(id, val);
+
+    index = search(id);
+    table[index].initialized = init;
+  }
   else{
     char error[200];
     sprintf(error, "'%s' already Declared - Remove 'believe' !",id);
@@ -172,9 +203,7 @@ int uassign(char *id, char op, int val){
   int i = search(id);
 
   if(i == -1){
-    char error[200];
-    sprintf(error, "Undefined Variable '%s'",id);
-    yyerror(error);
+    var_error(id);
     free(id);
     return 0;
   }
