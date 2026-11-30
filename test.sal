@@ -57,9 +57,13 @@ x /= 10;
 whatis "x = " + x;   $ Output : 20 $
 
 believe a, b;
+
 whatis "Enter a Number : ";
 giveme a;
+
 whatis "Enter another Number : ";
 giveme b;
+
 believe c = a + b;
+
 whatis "A + B is : " + c;
