@@ -25,7 +25,7 @@
     },
     {
       "name": "keyword.control.superanandlang-code",
-      "match": "\\b(whatis|believe)\\b"
+      "match": "\\b(whatis|believe|giveme)\\b"
     },
     {
       "name": "constant.numeric.integer.superanandlang-code",
