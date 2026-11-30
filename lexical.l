@@ -23,6 +23,7 @@ id  [a-zA-Z][a-zA-Z0-9_]*
 "whatis"  { return WHATIS; }
 "believe"   { return BELIEVE; }
 "exit"  { return EXIT; }
+"giveme"    { return GIVEME; }
 
 {number}   { yylval.num = atoi(yytext); return NUMBER; }
 {string}   { yylval.str = parse_string(yytext); return STRING; }
@@ -35,7 +36,7 @@ id  [a-zA-Z][a-zA-Z0-9_]*
 
 [+\-*/]=    { yylval.op = yytext[0]; return UASSIGN; }
 
-[+\-*/();=]  { return *yytext; }
+[+\-*/();=,]  { return *yytext; }
 
 "$$".*  ;
 

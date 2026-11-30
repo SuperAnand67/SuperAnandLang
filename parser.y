@@ -25,7 +25,7 @@
 
 %token <num> NUMBER
 %token <str> STRING ID
-%token WHATIS BELIEVE EXIT INVALID
+%token WHATIS BELIEVE EXIT INVALID GIVEME
 %token INCREMENT DECREMENT
 %token <op> UASSIGN
 
@@ -49,6 +49,7 @@ stmt:
   | declaration
   | assignment
   | unary
+  | input
   ;
 
 output:
@@ -56,9 +57,37 @@ output:
   | WHATIS string  { printf("%s\n",$2); free($2); }
   ;
 
+input:
+  GIVEME ID {
+    int i = search($2);
+
+    if(i == -1){
+      var_error($2);
+      free($2);
+      YYERROR;
+    }
+
+    int x;
+    
+    if(scanf("%d",&x) != 1){
+      yyerror("Invalid Integer Input !");
+      free($2);
+      YYERROR;
+    }
+
+    update($2, x);
+    free($2);
+  }
+  ;
+
 declaration:
   BELIEVE ID '=' expr { if(!assign($2, $4, 1)) YYERROR; }
-  | BELIEVE ID { if(!assign($2, 0, 0)) YYERROR; }
+  | BELIEVE var { /* var handles the assignment */ }
+  ;
+
+var:
+  ID  { if(!assign($1, 0, 0)) YYERROR; }
+  | ID ',' var  { if(!assign($1, 0, 0)) YYERROR; }
   ;
 
 assignment:
