@@ -72,3 +72,6 @@ giveme b;
 believe c = a + b;
 
 whatis "A + B is : " + c;
+
+whatis! a + b + c;
+whatis " <- a + b + c";
