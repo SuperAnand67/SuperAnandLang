@@ -38,7 +38,7 @@ id  [a-zA-Z][a-zA-Z0-9_]*
 
 [+\-*/]=    { yylval.op = yytext[0]; return UASSIGN; }
 
-[+\-*/();=,]  { return *yytext; }
+[+\-*/();=,!]  { return *yytext; }
 
 "$$".*  ;
 

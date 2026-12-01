@@ -58,6 +58,9 @@ output:
   WHATIS expr { printf("%d\n",$2); }
   | WHATIS string  { printf("%s\n",$2); free($2); }
   | WHATIS FLOAT  { printf("%.4f\n",$2); }
+  | WHATIS'!' expr { printf("%d",$3); }
+  | WHATIS'!' string  { printf("%s",$3); free($3); }
+  | WHATIS'!' FLOAT  { printf("%.4f",$3); }
   ;
 
 input:
