@@ -1,68 +1,46 @@
-# SuperAnandLang 🚀
+# SuperAnandLang
 
-<div align="centre">
+<img src="assets/superanandlang-logo.png" alt="SuperAnandLang logo" width="750">
 
-<img src="assets/superanandlang-logo.png" width="750">
+**SuperAnandLang** is an experimental, statement-based programming language implemented from scratch with **C, Flex, and Bison**. It uses `.sal` source files and supports variables, arithmetic, strings, input/output, comments, and postfix/compound operators.
 
-</div>
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
----
+## Features
 
- **SuperAnandLang** is an experimental programming language built from scratch using **C, Flex, and Bison**. The project explores programming language design through lexical analysis, parsing, symbol tables, expression evaluation, and custom editor support.
+- Integer variables and reassignment
+- Integer input with `giveme`
+- Arithmetic expressions with `+`, `-`, `*`, `/`, and parentheses
+- Compound assignments: `+=`, `-=`, `*=`, `/=`
+- Postfix increment and decrement: `++`, `--`
+- String literals and concatenation
+- Floating-point literals
+- Single-line (`$$`) and multiline (`$ ... $`) comments
+- Runtime checks for undefined variables, uninitialized variables, and division by zero
+- A Visual Studio Code extension for `.sal` syntax highlighting
 
-## ✨ Features
+## Prerequisites
 
-- Output statements using `whatis`.
-- Integer variable declarations using `believe`.
-- Variable assignment and reassignment.
-- Variable declarations without an initial value.
-- Two-dimensional symbol table for variable storage and lookup.
-- Arithmetic operators: `+`, `-`, `*`, `/`.
-- Compound assignment operators: `+=`, `-=`, `*=`, `/=`.
-- Operator precedence and parentheses.
-- String literals and concatenation using `+`.
-- String concatenation with numeric expressions.
-- Postfix increment and decrement: `++`, `--`.
-- Single-line comments using `$$`.
-- Multiline comments using `$ ... $`.
-- String escape sequence handling.
-- `exit()` command for leaving the interpreter.
-- Syntax and runtime error handling, including undefined-variable errors.
-
-## 🛠️ Technologies
-
-| Technology | Purpose |
-|---|---|
-| C | Core implementation |
-| Flex | Lexical analysis |
-| Bison | Parsing |
-| GCC | Compilation |
-| GNU Make | Build automation |
-| TextMate Grammar | VS Code syntax highlighting |
-
-## 📦 Installation
-
-### Prerequisites
+Install GCC, Flex, Bison, and GNU Make:
 
 ```bash
 sudo apt update
 sudo apt install gcc flex bison make
 ```
 
-### Clone the repository
+## Build
 
 ```bash
 git clone https://github.com/SuperAnand67/SuperAnandLang.git
 cd SuperAnandLang
-```
-
-### Build
-
-```bash
 make
 ```
 
-### Execute a program
+This creates the `superanandlang` executable.
+
+## Run
+
+Run a source file:
 
 ```bash
 ./superanandlang test.sal
@@ -74,111 +52,137 @@ Run the interpreter interactively:
 ./superanandlang
 ```
 
-## 💻 SuperAnandLang Syntax
+Exit it with:
 
-### 1. Output
+```superanandlang
+exit()
+```
 
-The `whatis` keyword displays values.
+You can also specify another `.sal` file at build/run time:
+
+```bash
+make run TEST_FILE=sample.sal
+```
+
+## Language Guide
+
+Every statement ends with a semicolon (`;`), except `exit()`.
+
+### Output
+
+Use `whatis` to print an integer, float, or string:
 
 ```superanandlang
 whatis "HelloWorld!";
 whatis 293;
 whatis 220 - 10 + 5;
+whatis 7.8;
 ```
 
-### 2. Variables
+### Variables
 
-Use `believe` to declare integer variables.
+Declare and initialize a variable with `believe`:
 
 ```superanandlang
 believe x = 10;
 believe y = 20;
-
-whatis x;
-whatis y;
+whatis x + y;
 ```
 
-Variables can also be declared without an initial value:
+Declare variables without initializing them:
 
 ```superanandlang
 believe z;
+believe a, b;
+```
+
+An uninitialized variable cannot be read or modified until it receives a value:
+
+```superanandlang
+z = 50;
 whatis z;
 ```
 
-Variables can be reassigned:
+Variables must be declared before reassignment:
 
 ```superanandlang
-x = 50;
+x = 100;
 whatis x;
 ```
 
-### 3. Arithmetic Operations
+### Arithmetic
 
 ```superanandlang
 whatis 10 + 20;
 whatis 50 - 10;
 whatis 5 * 6;
 whatis 100 / 5;
-
 whatis (10 + 5) * 2;
 ```
 
-### 4. String Concatenation
-
-The `+` operator supports concatenation of string literals.
-
-```superanandlang
-whatis "Hello" + "World!";
-whatis "Super" + "Anand" + "Lang";
-```
-
-Strings can also be concatenated with numeric expressions.
-
-```superanandlang
-believe x = 20;
-
-whatis "The value of x is: " + x;
-whatis "Result: " + (10 + 20);
-```
-
-### 5. Increment and Decrement
-
-SuperAnandLang supports postfix increment and decrement operators.
+Compound assignment is available:
 
 ```superanandlang
 believe x = 10;
+x += 5;
+x -= 2;
+x *= 3;
+x /= 3;
+whatis x;
+```
 
+Postfix increment and decrement are also available:
+
+```superanandlang
 x++;
 whatis x;
-
 x--;
 whatis x;
 ```
 
-### 6. Comments
+### Strings
 
-Use `$ ... $` for multiline comments.
-
-Use `$$` for single-line comments.
+Strings can be concatenated with one another or with integer expressions:
 
 ```superanandlang
-$ This is a
-  multiline comment
-$
+whatis "Hello" + "World!";
 
+believe x = 20;
+whatis "The value of x is: " + x;
+whatis "Result: " + (10 + 20);
+```
+
+String escape sequences include `\n`, `\t`, `\"`, and `\\`.
+
+### Input
+
+Use `giveme` to read an integer into an initialized or declared variable:
+
+```superanandlang
+believe name;
+whatis "Enter a number: ";
+giveme name;
+whatis "You entered: " + name;
+```
+
+### Comments
+
+```superanandlang
 $$ This is a single-line comment
+
+$ This is a
+  multiline comment $
 
 whatis "Hello World!";
 ```
 
-### 7. Combined Example
+## Complete Example
 
 ```superanandlang
-$ Welcome to SuperAnandLang $
+$$ Welcome to SuperAnandLang
 
 believe x = 10;
 believe y = 20;
-
 believe result = x + y;
 
 whatis "Calculation Result:";
@@ -188,139 +192,79 @@ x++;
 whatis x;
 
 whatis "Super" + "Anand" + "Lang";
-```
-
-### 8. Compound Assignment
-
-SuperAnandLang supports compound assignment operators.
-
-```superanandlang
-believe x = 10;
-
-x += 10;
-whatis x;
-
-x -= 5;
-whatis x;
-
-x *= 2;
-whatis x;
-
-x /= 3;
-whatis x;
-```
-
-### 9. Exit Command
-
-Use `exit()` to leave the interactive interpreter.
-
-```superanandlang
 exit()
 ```
 
-## 🧩 VS Code Syntax Highlighting Extension
+## VS Code Syntax Highlighting
 
-SuperAnandLang includes its own **Visual Studio Code language support extension**, allowing `.sal` source files to have dedicated syntax highlighting.
+The repository includes a VS Code extension in [`superanandlang-code`](superanandlang-code). It recognizes `.sal` files and highlights keywords, numbers, strings, operators, and comments.
 
-The extension uses TextMate grammar and VS Code language configuration.
-
-### Features
-
-- Syntax highlighting for SuperAnandLang source files.
-- Recognition of keywords such as `whatis` and `believe`.
-- Highlighting for strings, numeric literals, operators, and comments.
-- Language configuration for `.sal` files.
-- Dedicated language definition for SuperAnandLang.
-- Bracket matching and automatic closing pairs.
-
-### Extension Structure
-
-```text
-superanandlang-code/
-├── package.json
-├── language-configuration.json
-└── syntaxes/
-    └── superanandlang-code.tmLanguage.json
-```
-
-### Install the Extension
-
-The extension version is currently defined as `0.0.2` in `package.json`.
-
-Install the packaged VS Code extension from the repository:
+### Install the packaged extension
 
 ```bash
-code --install-extension ./superanandlang-code-0.0.2.vsix
+code --install-extension ./superanandlang-code-0.0.3.vsix
 ```
 
-Alternatively, open VS Code, navigate to Extensions, select **Install from VSIX...**, and choose the packaged extension.
+Alternatively, in VS Code choose **Extensions → Install from VSIX...** and select `superanandlang-code-0.0.3.vsix`.
 
-Open a `.sal` file to use SuperAnandLang syntax highlighting.
+To edit or package the extension locally:
 
-## ⚙️ How It Works
+```bash
+cd superanandlang-code
+code --install-extension .
+```
+
+## Project Structure
 
 ```text
-       Source Code (.sal)
-               |
-               v
-       Lexical Analysis
-             (Flex)
-               |
-               v
-             Tokens
-               |
-               v
-       Syntax Analysis
-            (Bison)
-               |
-               v
-       Semantic Processing
-               |
-               v
-       Symbol Table Management
-               |
-               v
-       Expression Evaluation
-               |
-               v
-             Output
+.
+├── assets/                 # README and project assets
+├── superanandlang-code/    # VS Code language-support extension
+├── lexical.l               # Flex lexer rules
+├── parser.y                # Bison grammar and interpreter actions
+├── symbol.c / symbol.h     # Symbol-table implementation
+├── test.sal                # Main example program
+├── sample.sal              # Small example program
+├── Makefile                # Build and run commands
+└── superanandlang-code-0.0.3.vsix
 ```
 
-## 🚧 Current Limitations
+## How It Works
 
-SuperAnandLang is still under development.
+```text
+SAL source
+  → Flex lexical analysis
+  → Bison parsing
+  → Symbol-table management
+  → Expression evaluation
+  → Console output
+```
 
-Currently unimplemented features include:
+## Current Limitations
 
-- String variables.
-- Conditional statements.
-- Loops.
-- User-defined functions.
-- Arrays.
-- Static type checking.
-- Intermediate representation and machine-code generation.
-- More flexible mixed string and expression concatenation.
+- Strings are literals and cannot be stored in variables
+- No conditionals or loops
+- No user-defined functions
+- No arrays or static type checking
+- No intermediate representation or machine-code generation
+- Some string-expression combinations are intentionally limited
 
-## 🔮 Future Improvements
+## Cleaning the Build
 
-- Conditional statements and loops.
-- Support for additional data types.
-- User-defined functions.
-- More advanced expression handling.
-- Improved error reporting.
-- Expanded VS Code language support.
+```bash
+make clean
+```
 
-## 👨‍💻 Author
+## Contributing
 
-**Anand**
+Bug reports and pull requests are welcome. Please include a reproducible `.sal` program and the expected and actual output.
 
-Computer Science and Engineering Student
+## Author
 
-- GitHub: [SuperAnand67](https://github.com/SuperAnand67)
-- Project: [SuperAnandLang](https://github.com/SuperAnand67/SuperAnandLang)
+Created by **Anand** ([SuperAnand67](https://github.com/SuperAnand67)).
 
----
+## License
 
-![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
+This project is licensed under the [MIT License](LICENSE).
 
 *SuperAnandLang — Building a programming language, one token at a time.*
