@@ -18,13 +18,13 @@ lex.yy.c: lexical.l parser.tab.h
 
 $(TARGET): parser.tab.c lex.yy.c symbol.c symbol.h
 	$(CC) parser.tab.c lex.yy.c symbol.c -o $(TARGET)
-	echo "Build Successfully !"
+	echo "Make : Build Successfully !"
 
 run: $(TARGET)
 	./$(TARGET) $(TEST_FILE)
 
 clean:
 	rm -f $(TARGET) parser.tab.c parser.tab.h lex.yy.c
-	echo "Cleaned Successfully !"
+	echo "Make : Cleaned Successfully !"
 
 .PHONY: all run clean
