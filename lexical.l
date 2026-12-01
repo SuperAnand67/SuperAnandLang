@@ -25,6 +25,9 @@ id  [a-zA-Z][a-zA-Z0-9_]*
 "believe"   { return BELIEVE; }
 "exit"  { return EXIT; }
 "giveme"    { return GIVEME; }
+"suppose"   { return SUPPOSE; }
+"otherwise" { return OTHERWISE; }
+"incaseof"  { return INCASEOF; }
 
 {number}   { yylval.num = atoi(yytext); return NUMBER; }
 {float} { yylval.fval = atof(yytext); return FLOAT; }
