@@ -3,28 +3,31 @@ FLEX = flex
 BISON = bison
 
 TARGET = superanandlang
-
 TEST_FILE ?= test.sal
+
+SRC_DIR = src
+BIN_DIR = bin
 
 .SILENT:
 
-all: $(TARGET)
+.PHONY: all run clean
 
-parser.tab.c parser.tab.h: parser.y
-	$(BISON) -d parser.y
+all: $(BIN_DIR)/$(TARGET)
 
-lex.yy.c: lexical.l parser.tab.h
-	$(FLEX) lexical.l
+$(SRC_DIR)/parser.tab.c $(SRC_DIR)/parser.tab.h &: $(SRC_DIR)/parser.y
+	$(BISON) -d -o $(SRC_DIR)/parser.tab.c $(SRC_DIR)/parser.y
 
-$(TARGET): parser.tab.c lex.yy.c symbol.c symbol.h
-	$(CC) parser.tab.c lex.yy.c symbol.c -o $(TARGET)
+$(SRC_DIR)/lex.yy.c: $(SRC_DIR)/lexical.l $(SRC_DIR)/parser.tab.h
+	$(FLEX) -o $(SRC_DIR)/lex.yy.c $(SRC_DIR)/lexical.l
+
+$(BIN_DIR)/$(TARGET): $(SRC_DIR)/parser.tab.c $(SRC_DIR)/lex.yy.c $(SRC_DIR)/symbol.c $(SRC_DIR)/symbol.h
+	$(CC) $(SRC_DIR)/parser.tab.c $(SRC_DIR)/lex.yy.c $(SRC_DIR)/symbol.c -o $@
 	echo "Make : Build Successfully !"
 
-run: $(TARGET)
-	./$(TARGET) $(TEST_FILE)
+run: all
+	./$(BIN_DIR)/$(TARGET) $(TEST_FILE)
 
 clean:
-	rm -f $(TARGET) parser.tab.c parser.tab.h lex.yy.c
+	rm -f $(SRC_DIR)/parser.tab.c $(SRC_DIR)/parser.tab.h $(SRC_DIR)/lex.yy.c
+	rm -f $(BIN_DIR)/$(TARGET) 
 	echo "Make : Cleaned Successfully !"
-
-.PHONY: all run clean
