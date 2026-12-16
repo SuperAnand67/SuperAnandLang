@@ -282,7 +282,7 @@ int main(int argc, char *argv[]){
 
   int result = yyparse();
 
-  if(argc > 1)
+  if(argc < 1)
     fclose(yyin);
   
   return result;

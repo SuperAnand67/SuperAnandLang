@@ -1,5 +1,5 @@
 believe x = 10;
-whatis x;
+whatis x;   $$ output : 10
 
-believe x = x + 10;
-whatis x;
+x = x + 10;
+whatis x;   $$ output : 20
