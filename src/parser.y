@@ -370,6 +370,7 @@ int uassign(char *id, char op, int val){
 
 void print_help(void) {
   printf("\n--- SuperAnandLang Quick Help ---\n");
+  
   printf("  believe x = 10;       Declare a variable\n");
   printf("  whatis x;             Print value with newline\n");
   printf("  whatis! x;            Print value without newline\n");
