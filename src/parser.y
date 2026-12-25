@@ -25,6 +25,8 @@
     }
   }
 
+  void print_help(void);
+
 %}
 
 %define parse.error verbose
@@ -39,7 +41,7 @@
 %token <num> NUMBER
 %token <fval> FLOAT
 %token <str> STRING ID
-%token WHATIS BELIEVE EXIT INVALID GIVEME SUPPOSE IFNOT OTHERWISE INCASEOF
+%token WHATIS BELIEVE EXIT HELP INVALID GIVEME SUPPOSE IFNOT OTHERWISE INCASEOF
 %token INCREMENT DECREMENT
 %token <op> UASSIGN
 %token LT GT LE GE NE EQ
@@ -54,7 +56,6 @@
 %%
 
 prog: %empty 
-  /* empty */
   | prog line
   ;
 
@@ -62,7 +63,15 @@ line:
   '\n'  { print_prompt(); }
   | stmt ';'
   | decision
-  | EXIT'('')' '\n'  { printf("Kuro : Thanks for using SuperAnandLang !"); YYACCEPT; }
+  | EXIT '(' ')' '\n'  { printf("Kuro : Thanks for using SuperAnandLang !"); YYACCEPT; }
+  | HELP '(' ')' {
+    if(yyin == stdin)
+      print_help();
+    else{
+      yyerror("help() is only available in interactive REPL mode");
+      YYABORT;
+    }
+  }
   | stmt '\n' { 
     yyerror("You Missed a Semicolon at the end -> ';' "); 
     if (yyin == stdin) {
@@ -359,11 +368,33 @@ int uassign(char *id, char op, int val){
   return 1;
 }
 
+void print_help(void) {
+  printf("\n--- SuperAnandLang Quick Help ---\n");
+  printf("  believe x = 10;       Declare a variable\n");
+  printf("  whatis x;             Print value with newline\n");
+  printf("  whatis! x;            Print value without newline\n");
+  printf("  giveme x;             Read integer input\n");
+  printf("  suppose (cond) { }    Conditional block (if)\n");
+  printf("  ifnot (cond) { }      Else-if branch\n");
+  printf("  otherwise { }         Else branch\n");
+  printf("  help()                Show this help message\n");
+  printf("  exit()                Quit the REPL\n");
+  printf("---------------------------------\n\n");
+}
+
 int main(int argc, char *argv[]){
 
   if(argc > 1){
 
-    yyin = fopen(argv[1], "r");
+    const char *filename = argv[1];
+    size_t len = strlen(filename);
+
+    if(len <= 4 || strcmp(filename + len - 4, ".sal") != 0){
+      fprintf(stderr, "Kuro: Error - '%s' is not a valid .sal file!\n", filename);
+      return 1;
+    }
+
+    yyin = fopen(filename, "r");
 
     if(!yyin){
       perror("Could Not Open File !");

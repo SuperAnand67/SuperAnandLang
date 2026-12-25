@@ -1,4 +1,3 @@
-
 {
   "scopeName": "source.superanandlang-code",
   "patterns": [
@@ -25,11 +24,23 @@
     },
     {
       "name": "keyword.control.superanandlang-code",
-      "match": "\\b(whatis|believe|giveme)\\b"
+      "match": "\\b(whatis|believe|giveme|suppose|ifnot|otherwise)\\b"
+    },
+    {
+      "name": "constant.numeric.float.superanandlang-code",
+      "match": "\\b[0-9]+\\.[0-9]+\\b"
     },
     {
       "name": "constant.numeric.integer.superanandlang-code",
       "match": "\\b[0-9]+\\b"
+    },
+    {
+      "name": "keyword.operator.comparison.superanandlang-code",
+      "match": "(==|!=|<=|>=|<|>)"
+    },
+    {
+      "name": "keyword.operator.assignment.compound.superanandlang-code",
+      "match": "[+\\-*/]="
     },
     {
       "name": "keyword.operator.increment.superanandlang-code",
@@ -56,12 +67,12 @@
       "match": "[()]"
     },
     {
-      "name": "variable.other.superanandlang-code",
-      "match": "\\b[a-zA-Z][a-zA-Z0-9_]*\\b"
+      "name": "punctuation.section.braces.superanandlang-code",
+      "match": "[{}]"
     },
     {
-      "name": "keyword.operator.assignment.compound.superanandlang-code",
-      "match": "[+\\-*/]="
+      "name": "variable.other.superanandlang-code",
+      "match": "\\b[a-zA-Z][a-zA-Z0-9_]*\\b"
     }
   ]
 }

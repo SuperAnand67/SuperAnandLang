@@ -1,17 +1,21 @@
 {
     "name": "superanandlang-code",
     "displayName": "SuperAnandLang Language Support",
-    "description": "Syntax highlighting for the SuperAnandLang programming language",
-    "version": "0.0.3",
-	"icon": "images/logo-2.png",
+    "description": "Syntax highlighting and language support for the SuperAnandLang programming language",
+    "version": "0.0.4",
+    "icon": "images/logo-2.png",
     "publisher": "superanand",
-	"license": "SEE LICENSE IN LICENSE",
+    "license": "SEE LICENSE IN LICENSE",
     "engines": {
         "vscode": "^1.105.0"
     },
     "categories": [
         "Programming Languages"
     ],
+    "activationEvents": [
+        "onLanguage:superanandlang-code"
+    ],
+    "main": "./extension.js",
     "contributes": {
         "languages": [
             {
