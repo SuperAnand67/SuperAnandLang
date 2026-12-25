@@ -11,11 +11,23 @@
   int uassign(char *id, char op, int val);
   void var_error(char *err);
 
+  int can_execute = 1;
+  int branch_taken = 0;
+
   extern char *yytext;
   extern int yylineno;
   extern FILE *yyin;
 
+  void print_prompt(void){
+    if(yyin == stdin){
+      printf(">> ");
+      fflush(stdout);
+    }
+  }
+
 %}
+
+%define parse.error verbose
 
 %union {
   int num;
@@ -27,11 +39,12 @@
 %token <num> NUMBER
 %token <fval> FLOAT
 %token <str> STRING ID
-%token WHATIS BELIEVE EXIT INVALID GIVEME SUPPOSE OTHERWISE INCASEOF
+%token WHATIS BELIEVE EXIT INVALID GIVEME SUPPOSE IFNOT OTHERWISE INCASEOF
 %token INCREMENT DECREMENT
 %token <op> UASSIGN
+%token LT GT LE GE NE EQ
 
-%type <num> expr term fact
+%type <num> expr term fact cond opt_ln
 %type <str> string
 
 %destructor { free($$); } <str>
@@ -40,10 +53,32 @@
 
 %%
 
-prog:
-  stmt ';'
-  | prog stmt ';'
-  | EXIT'('')'  { printf("Kuro : Thanks for using SuperAnandLang !"); exit(0); }
+prog: %empty 
+  /* empty */
+  | prog line
+  ;
+
+line:
+  '\n'  { print_prompt(); }
+  | stmt ';'
+  | decision
+  | EXIT'('')' '\n'  { printf("Kuro : Thanks for using SuperAnandLang !"); YYACCEPT; }
+  | stmt '\n' { 
+    yyerror("You Missed a Semicolon at the end -> ';' "); 
+    if (yyin == stdin) {
+      print_prompt();
+    } else {
+      YYABORT;
+      } 
+    }
+  | error '\n'  {
+    if(yyin == stdin){
+      yyerrok;
+      print_prompt();
+    }
+    else
+      YYABORT;
+  }
   ;
 
 stmt:
@@ -54,60 +89,106 @@ stmt:
   | input
   ;
 
+opt_ln: %empty { $$ = 1; }
+  | '!'   { $$ = 0;  }
+
 output:
-  WHATIS expr { printf("%d\n",$2); }
-  | WHATIS string  { printf("%s\n",$2); free($2); }
-  | WHATIS FLOAT  { printf("%.4f\n",$2); }
-  | WHATIS'!' expr { printf("%d",$3); }
-  | WHATIS'!' string  { printf("%s",$3); free($3); }
-  | WHATIS'!' FLOAT  { printf("%.4f",$3); }
+    WHATIS opt_ln expr  { if (can_execute) printf($2 ? "%d\n" : "%d", $3); }
+  | WHATIS opt_ln string  { if (can_execute) printf($2 ? "%s\n" : "%s", $3); }
+  | WHATIS opt_ln FLOAT  { if (can_execute) printf($2 ? "%.4f\n" : "%.4f", $3); }
   ;
 
 input:
   GIVEME ID {
-    int i = search($2);
+    if (can_execute) {
+      int i = search($2);
 
-    if(i == -1){
-      var_error($2);
-      free($2);
-      YYERROR;
+      if(i == -1){
+        var_error($2);
+        free($2);
+        YYERROR;
+      }
+
+      int x;
+      
+      if(scanf("%d",&x) != 1){
+        yyerror("Invalid Integer Input !");
+        free($2);
+        YYERROR;
+      }
+
+      update($2, x);
     }
-
-    int x;
-    
-    if(scanf("%d",&x) != 1){
-      yyerror("Invalid Integer Input !");
-      free($2);
-      YYERROR;
-    }
-
-    update($2, x);
     free($2);
   }
   ;
 
+opt_nl:
+  %empty
+  | opt_ln '\n'
+  ;
+
+decision:
+  SUPPOSE'(' cond ')' {
+    branch_taken = $3;
+    can_execute = $3; 
+  }  
+  '{' block '}' optional { 
+    can_execute = 1;
+    branch_taken = 0;
+  }
+  ;
+
+optional: %empty
+  | opt_nl IFNOT '(' cond ')'  {
+    if(!branch_taken && $4){
+      can_execute = 1;
+      branch_taken = 1;
+    }
+    else
+      can_execute = 0;
+  }
+  '{' block '}' optional
+  | opt_nl OTHERWISE { can_execute = !branch_taken; } '{' block '}'
+
+block: %empty 
+  | block stmt ';'
+  | block '\n'
+  | block decision
+  ;
+
 declaration:
-  BELIEVE ID '=' expr { if(!assign($2, $4, 1)) YYERROR; }
+  BELIEVE ID '=' expr { if (can_execute) {if(!assign($2, $4, 1)) YYERROR;} }
   | BELIEVE var { /* var handles the assignment */ }
   ;
 
 var:
-  ID  { if(!assign($1, 0, 0)) YYERROR; }
-  | ID ',' var  { if(!assign($1, 0, 0)) YYERROR; }
+  ID  { if (can_execute) { if(!assign($1, 0, 0)) YYERROR; } }
+  | ID ',' var  { if (can_execute) {if(!assign($1, 0, 0)) YYERROR;} }
   ;
 
 assignment:
-  ID '=' expr { if(!reassign($1,$3)) YYERROR; }
-  | ID UASSIGN expr { if(!uassign($1, $2, $3)) YYERROR; }
+  ID '=' expr { if (can_execute) {if(!reassign($1,$3)) YYERROR;} }
+  | ID UASSIGN expr { if (can_execute) {if(!uassign($1, $2, $3)) YYERROR;} }
   ;
 
 unary:
-  ID INCREMENT  { if(!unaryOp($1, 1)) YYERROR; }
-  | ID DECREMENT { if(!unaryOp($1, -1)) YYERROR; }
+  ID INCREMENT  { if (can_execute) {if(!unaryOp($1, 1)) YYERROR;} }
+  | ID DECREMENT { if (can_execute) {if(!unaryOp($1, -1)) YYERROR;} }
+  ;
+
+cond:
+  expr EQ expr  { $$ = ($1 == $3); }
+  | expr NE expr  { $$ = ($1 != $3); }
+  | expr LT expr  { $$ = ($1 < $3); }
+  | expr GT expr  { $$ = ($1 > $3); }
+  | expr LE expr  { $$ = ($1 <= $3); }
+  | expr GE expr  { $$ = ($1 >= $3); }
   ;
 
 string:
-  STRING '+' string {
+  STRING  { $$ = $1; }
+  | string '+' STRING {
     char *temp = realloc($1,strlen($1) + strlen($3) + 1); 
 
     if(temp == NULL){
@@ -119,13 +200,13 @@ string:
     $$ = strcat(temp, $3);
     free($3);
   }
-  | STRING '+' expr {
-      char str[20];
-      snprintf(str, sizeof(str), "%d", $3);
-      char *temp = realloc($1,strlen($1) + strlen(str) + 1);
-      $$ = strcat(temp, str);
+  | string '+' fact {
+      char buf[32];
+      snprintf(buf, sizeof(buf), "%d", $3);
+      char *temp = realloc($1,strlen($1) + strlen(buf) + 1);
+      if(!temp){ free($1); YYNOMEM; }
+      $$ = strcat(temp, buf);
   }
-  | STRING  { $$ = $1; }
   ;
 
 expr:
@@ -168,7 +249,7 @@ fact:
 %%
 
 void yyerror(const char *s){
-  fprintf(stderr, "Kuro: Hey, There is a Error at line %d: %s\n", yylineno, s);
+  fprintf(stderr, "Kuro [At line %d] : Hey, %s\n", yylineno, s);
 }
 
 void var_error(char *err){
@@ -221,6 +302,8 @@ int assign(char *id, int val, int init){
 
     index = search(id);
     table[index].initialized = init;
+    free(id);
+    return 1;
   }
   else{
     char error[200];
@@ -243,19 +326,27 @@ int uassign(char *id, char op, int val){
     return 0;
   }
 
+  if(!table[i].initialized){
+    char error[200];
+    sprintf(error, "'%s' is not initialized yet !",id);
+    yyerror(error);
+    free(id);
+    return 0;
+  }
+
   switch(op){
     case '+':
-      insert(id, table[i].value + val);
+      update(id, table[i].value + val);
       break;
     case '-':
-      insert(id, table[i].value - val);
+      update(id, table[i].value - val);
       break;
     case '*':
-      insert(id, table[i].value * val);
+      update(id, table[i].value * val);
       break;
     case '/':
       if(val != 0)
-        insert(id, table[i].value / val);
+        update(id, table[i].value / val);
       else{
         yyerror("Division by Zero Error !");
         free(id);
@@ -275,14 +366,23 @@ int main(int argc, char *argv[]){
     yyin = fopen(argv[1], "r");
 
     if(!yyin){
-      perror("Could Not Open File !\n");
+      perror("Could Not Open File !");
       return 1;
     }
+  }
+  else if(argc == 1){
+    printf("Welcome to SuperAnandLang !\n");
+    printf("Version : 0.0.1\n");
+    printf("\n");
+
+    yyin = stdin;
+    print_prompt();
+
   }
 
   int result = yyparse();
 
-  if(argc < 1)
+  if(yyin != stdin)
     fclose(yyin);
   
   return result;

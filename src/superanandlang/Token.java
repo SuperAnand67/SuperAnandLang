@@ -1,5 +1,5 @@
 package superanandlang;
 
-public class Token {
-    
+public enum Token {
+    KEYWORD
 }

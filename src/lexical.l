@@ -21,11 +21,12 @@ id  [a-zA-Z][a-zA-Z0-9_]*
 
 %%
 
-"whatis"  { return WHATIS; }
+"whatis"    { return WHATIS; }
 "believe"   { return BELIEVE; }
-"exit"  { return EXIT; }
+"exit"      { return EXIT; }
 "giveme"    { return GIVEME; }
 "suppose"   { return SUPPOSE; }
+"ifnot"     { return IFNOT; }
 "otherwise" { return OTHERWISE; }
 "incaseof"  { return INCASEOF; }
 
@@ -34,14 +35,21 @@ id  [a-zA-Z][a-zA-Z0-9_]*
 {string}   { yylval.str = parse_string(yytext); return STRING; }
 {id}    { yylval.str = strdup(yytext); return ID; }
 
-[ \t\n]+  ;
+[ \t\r]+  ;
+\n  { return '\n'; }
 
 "++"    { return INCREMENT; }
 "--"    { return DECREMENT; }
+"=="    { return EQ; }
+"!="    { return NE; }
+"<="    { return LE; }
+">="    { return GE; }
+"<"     { return LT; }
+">"     { return GT; }
 
 [+\-*/]=    { yylval.op = yytext[0]; return UASSIGN; }
 
-[+\-*/();=,!]  { return *yytext; }
+[+\-*/();=,!{}]  { return *yytext; }
 
 "$$".*  ;
 

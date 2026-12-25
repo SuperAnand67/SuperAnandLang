@@ -10,7 +10,7 @@ BIN_DIR = bin
 
 .SILENT:
 
-.PHONY: all run clean
+.PHONY: all run clean repl
 
 all: $(BIN_DIR)/$(TARGET)
 
@@ -26,6 +26,9 @@ $(BIN_DIR)/$(TARGET): $(SRC_DIR)/parser.tab.c $(SRC_DIR)/lex.yy.c $(SRC_DIR)/sym
 
 run: all
 	./$(BIN_DIR)/$(TARGET) $(TEST_FILE)
+
+repl: all
+	./$(BIN_DIR)/$(TARGET)
 
 clean:
 	rm -f $(SRC_DIR)/parser.tab.c $(SRC_DIR)/parser.tab.h $(SRC_DIR)/lex.yy.c

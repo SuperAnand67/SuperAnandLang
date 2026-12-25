@@ -37,6 +37,9 @@ void update(char name[], int val){
 
     int index = search(name);
 
+    if(index == -1)
+        return; 
+
     table[index].value = val;
 
     table[index].initialized = 1;

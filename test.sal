@@ -71,7 +71,30 @@ giveme b;
 
 believe c = a + b;
 
+whatis "A = " + a + "\n B = " + b;
 whatis "A + B is : " + c;
+whatis! "Result : " + a + " + " + b + " = " + c + "\n";
 
+whatis "C = " + c;
 whatis! a + b + c;
 whatis " <- a + b + c";
+
+believe p = 9;
+believe q = 10;
+
+whatis "P = " + p + "\nQ = " + q;
+whatis "Sum of p + q -> " + (p + q);
+
+believe age;
+whatis! "Enter Your Age : ";
+giveme age;
+
+suppose(age > 18){
+    whatis "You're Eligible to Vote !";
+}
+ifnot (age == 18) {
+    whatis "You're also Eligible to Vote !";
+}
+otherwise {
+    whatis "You're not eligible to Vote !";
+}
