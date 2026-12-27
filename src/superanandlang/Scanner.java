@@ -1,7 +1,6 @@
 package superanandlang;
 
 import java.util.List;
-import superanandlang.Token;
 
 public class Scanner {
     

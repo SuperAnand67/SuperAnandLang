@@ -12,6 +12,7 @@ lex.yy.c
 y.tab.c
 y.tab.h
 *.output
+scanner.l
 
 # Compiled binaries, object files & VSCodium workspace
 *.o

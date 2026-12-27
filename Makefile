@@ -17,8 +17,8 @@ all: $(BIN_DIR)/$(TARGET)
 $(SRC_DIR)/parser.tab.c $(SRC_DIR)/parser.tab.h &: $(SRC_DIR)/parser.y
 	$(BISON) -d -o $(SRC_DIR)/parser.tab.c $(SRC_DIR)/parser.y
 
-$(SRC_DIR)/lex.yy.c: $(SRC_DIR)/lexical.l $(SRC_DIR)/parser.tab.h
-	$(FLEX) -o $(SRC_DIR)/lex.yy.c $(SRC_DIR)/lexical.l
+$(SRC_DIR)/lex.yy.c: $(SRC_DIR)/lexer.l $(SRC_DIR)/parser.tab.h
+	$(FLEX) -o $(SRC_DIR)/lex.yy.c $(SRC_DIR)/lexer.l
 
 $(BIN_DIR)/$(TARGET): $(SRC_DIR)/parser.tab.c $(SRC_DIR)/lex.yy.c $(SRC_DIR)/symbol.c $(SRC_DIR)/symbol.h
 	$(CC) $(SRC_DIR)/parser.tab.c $(SRC_DIR)/lex.yy.c $(SRC_DIR)/symbol.c -o $@

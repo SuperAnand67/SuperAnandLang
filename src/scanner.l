@@ -4,11 +4,11 @@
 
 %option noyywrap
 
-id [a-zA-Z][a-zA-Z0-9_]*
-num [0-9]+
-keywords believe|whatis|giveme
-ops "+"|-|=
-comment $.+$
+id  [a-zA-Z][a-zA-Z0-9_]*
+num     [0-9]+
+keywords    believe|whatis|giveme
+ops     "+"|-|=
+comment     $.+$
 
 %%
 
