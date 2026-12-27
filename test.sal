@@ -98,3 +98,9 @@ ifnot (age == 18) {
 otherwise {
     whatis "You're not eligible to Vote !";
 }
+
+suppose (0) {
+    believe op = 0;
+} otherwise {
+    whatis "where is op ?";
+}

@@ -10,6 +10,7 @@
   int unaryOp(char *id, int k);
   int uassign(char *id, char op, int val);
   void var_error(char *err);
+  int get_var(char *id, int *out);
 
   int can_execute = 1;
   int branch_taken = 0;
@@ -41,12 +42,12 @@
 %token <num> NUMBER
 %token <fval> FLOAT
 %token <str> STRING ID
-%token WHATIS BELIEVE EXIT HELP INVALID GIVEME SUPPOSE IFNOT OTHERWISE INCASEOF
+%token WHATIS BELIEVE EXIT HELP INVALID GIVEME SUPPOSE IFNOT OTHERWISE INCASEOF ISIT
 %token INCREMENT DECREMENT
 %token <op> UASSIGN
 %token LT GT LE GE NE EQ
 
-%type <num> expr term fact cond opt_ln
+%type <num> expr term fact unary cond opt_ln
 %type <str> string
 
 %destructor { free($$); } <str>
@@ -94,7 +95,7 @@ stmt:
   output
   | declaration
   | assignment
-  | unary
+  | unary_expr
   | input
   ;
 
@@ -105,6 +106,7 @@ output:
     WHATIS opt_ln expr  { if (can_execute) printf($2 ? "%d\n" : "%d", $3); }
   | WHATIS opt_ln string  { if (can_execute) printf($2 ? "%s\n" : "%s", $3); }
   | WHATIS opt_ln FLOAT  { if (can_execute) printf($2 ? "%.4f\n" : "%.4f", $3); }
+  | WHATIS opt_ln cond  { if (can_execute) printf($2 ? "%d\n" : "%d", $3); }
   ;
 
 input:
@@ -167,7 +169,8 @@ block: %empty
   ;
 
 declaration:
-  BELIEVE ID '=' expr { if (can_execute) {if(!assign($2, $4, 1)) YYERROR;} }
+    BELIEVE ID '=' expr { if (can_execute) {if(!assign($2, $4, 1)) YYERROR;} }
+  | BELIEVE ID '=' '(' cond ')' { if(can_execute) {if(!assign($2, $5 ? 1 : 0, 1)) YYERROR;} }
   | BELIEVE var { /* var handles the assignment */ }
   ;
 
@@ -181,18 +184,9 @@ assignment:
   | ID UASSIGN expr { if (can_execute) {if(!uassign($1, $2, $3)) YYERROR;} }
   ;
 
-unary:
+unary_expr:
   ID INCREMENT  { if (can_execute) {if(!unaryOp($1, 1)) YYERROR;} }
   | ID DECREMENT { if (can_execute) {if(!unaryOp($1, -1)) YYERROR;} }
-  ;
-
-cond:
-  expr EQ expr  { $$ = ($1 == $3); }
-  | expr NE expr  { $$ = ($1 != $3); }
-  | expr LT expr  { $$ = ($1 < $3); }
-  | expr GT expr  { $$ = ($1 > $3); }
-  | expr LE expr  { $$ = ($1 <= $3); }
-  | expr GE expr  { $$ = ($1 >= $3); }
   ;
 
 string:
@@ -218,6 +212,16 @@ string:
   }
   ;
 
+cond:
+    cond EQ expr  { $$ = ($1 == $3); }
+  | cond NE expr  { $$ = ($1 != $3); }
+  | cond LT expr  { $$ = ($1 < $3); }
+  | cond GT expr  { $$ = ($1 > $3); }
+  | cond LE expr  { $$ = ($1 <= $3); }
+  | cond GE expr  { $$ = ($1 >= $3); }
+  | expr          { $$ = $1; }
+  ;
+
 expr:
   expr '+' term { $$ = $1 + $3; }
   | expr '-' term { $$ = $1 - $3; }
@@ -225,33 +229,25 @@ expr:
   ;
 
 term:
-  term '*' fact { $$ = $1 * $3; }
-  | term '/' fact { if($3 != 0) $$ = $1 / $3; else { yyerror("Divide By Zero Error !"); YYERROR; } }
-  | fact  { $$ = $1; }
+  term '*' unary { $$ = $1 * $3; }
+  | term '/' unary { if($3 != 0) $$ = $1 / $3; else { yyerror("Divide By Zero Error !"); YYERROR; } }
+  | unary  { $$ = $1; }
   ;
 
+unary:
+    '-' unary { $$ = -$2; }
+  | fact      { $$ = $1; }
+
 fact:
-  '(' expr ')'  { $$ = $2; }
+    '(' cond ')'  { $$ = $2; }
   | NUMBER  { $$ = $1; }
   | ID  {
-    int i = search($1);
+    int val;
 
-    if(i == -1){
-      var_error($1);
-      free($1);
+    if(!get_var($1, &val))
       YYERROR;
-    }
 
-    if(!table[i].initialized){
-      char error[200];
-      sprintf(error, "Varible '%s' not initialized yet ",$1);
-      yyerror(error);
-      free($1);
-      YYERROR;
-    }
-      
-    $$ = table[i].value;
-    free($1);
+    $$ = val;
   }
   ;
 
@@ -265,6 +261,27 @@ void var_error(char *err){
   char error[200];
   sprintf(error, "Undefined Variable '%s'",err);
   yyerror(error);
+}
+
+int get_var(char *id, int *out){
+  int i = search(id);
+
+    if(i == -1){
+      var_error(id);
+      free(id);
+      return 0;
+    }
+
+    if(!table[i].initialized){
+      char error[200];
+      sprintf(error, "Varible '%s' not initialized yet ",id);
+      yyerror(error);
+      free(id);
+      return 0;
+    }
+      
+    *out = table[i].value;
+    return 1;
 }
 
 int reassign(char *id, int val){

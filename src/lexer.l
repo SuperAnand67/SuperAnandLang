@@ -29,6 +29,7 @@ id  [a-zA-Z][a-zA-Z0-9_]*
 "ifnot"     { return IFNOT; }
 "otherwise" { return OTHERWISE; }
 "incaseof"  { return INCASEOF; }
+"isit"      { return ISIT; }
 "help"      { return HELP; }
 
 {number}   { yylval.num = atoi(yytext); return NUMBER; }
