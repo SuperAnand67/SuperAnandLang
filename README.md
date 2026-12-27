@@ -35,6 +35,7 @@ Source files use the `.sal` extension. You can write simple programs, perform ca
 - Conditional execution using `suppose`, `ifnot`, and `otherwise`
 - Comparison operators (`==`, `!=`, `<`, `>`, `<=`, `>=`)
 - `whatis` and `whatis!` output statements
+- Comparison expressions that can be printed or stored as integer truth values (`1` or `0`)
 - Interactive REPL with `help()` and `exit()`
 - Single-line and multiline comments
 - Runtime and syntax error reporting
@@ -92,14 +93,17 @@ Every statement ends with a semicolon (`;`), except the REPL's `exit()` command.
 
 ### Output
 
-Use `whatis` to print strings, integers, floating-point values, expressions, or variable values.
+Use `whatis` to print strings, integers, floating-point values, arithmetic expressions, comparison expressions, or variable values.
 
 ```superanandlang
 whatis "Hello, World!";
 whatis 293;
 whatis 220 - 10 + 5;
 whatis 7.8;
+whatis (10 > 5);
 ```
+
+Comparison expressions produce an integer truth value: `1` when true and `0` when false. You can print these results directly.
 
 Floating-point literals are displayed with exactly four decimal places:
 
@@ -147,6 +151,17 @@ Reassign an existing variable directly:
 x = 100;
 whatis x;
 ```
+
+You can also initialize an integer variable with a comparison expression:
+
+```superanandlang
+believe age = 20;
+believe is_adult = (age >= 18);
+
+whatis is_adult;
+```
+
+The comparison is stored as `1` when true or `0` when false. This is integer-based truth representation, not a separate Boolean variable type.
 
 ### Arithmetic
 
@@ -251,7 +266,7 @@ Conditions support these comparison operators:
 | `<=` | Less than or equal to |
 | `>=` | Greater than or equal to |
 
-Conditions compare integer expressions. Logical operators such as `&&` and `||` are not currently supported.
+Conditions compare integer expressions. Comparison expressions can also be used in `whatis` and in variable initialization with `believe`; their results are represented as `1` (true) or `0` (false). Nested conditional blocks are supported. Logical operators such as `&&` and `||` are not currently supported.
 
 ### Comments
 
@@ -370,6 +385,7 @@ SuperAnandLang is an experimental language and is still under development. Curre
 - Variables currently store integers only
 - Floating-point values can be printed directly, but floating-point variables and arithmetic are not supported
 - String literals can be concatenated for output, but string variables are not supported
+- Boolean-like comparison results are represented as integers (`1` or `0`); there is no separate Boolean variable type
 - Conditional expressions support comparisons, but not logical operators
 - Loops are not implemented yet
 - User-defined functions are not supported
