@@ -1,5 +1,26 @@
-believe x = 10;
-whatis x;   $$ output : 10
+$$ Vote Eligibility Checker
 
-x = x + 10;
-whatis x;   $$ output : 20
+believe age;
+
+whatis! "Please, Enter your Age : ";
+giveme age;
+
+whatis "Your Age is " + age;
+
+suppose (age > 100){
+    whatis "You're Supposed to be dead, aren't you ?";
+}
+ifnot (age >= 18) {
+    whatis "You're Eligible to vote";
+}
+otherwise {
+    whatis "You're not Eligible to vote";
+    whatis "Come back again once you turned 18";
+}
+
+whatis "Well, Now You got your answer !";
+
+$ it checks whether you're
+    eligible to vote
+        or not $
+
