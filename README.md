@@ -266,7 +266,7 @@ Conditions support these comparison operators:
 | `<=` | Less than or equal to |
 | `>=` | Greater than or equal to |
 
-Conditions compare integer expressions. Comparison expressions can also be used in `whatis` and in variable initialization with `believe`; their results are represented as `1` (true) or `0` (false). Nested conditional blocks are supported. Logical operators such as `&&` and `||` are not currently supported.
+Conditions compare integer expressions. Comparison expressions can also be used in `whatis` and in variable initialization with `believe`; their results are represented as `1` (true) or `0` (false). Logical operators such as `&&` and `||` are not currently supported.
 
 ### Comments
 
